@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TecnoCheck, centro de diagnóstico y mantenimiento de computadores. Misión, visión, prediagnóstico en línea, 36 comandos de verificación para Windows, macOS y Android, galería real y agendamiento.">
+    <meta name="author" content="TecnoCheck">
+    <meta name="theme-color" content="#060a14">
+    <title>TecnoCheck | Diagnóstico y mantenimiento de computadores 3D</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="progreso" id="progreso" aria-hidden="true"></div>
+    <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+
+    <!-- ============ FONDO GLOBAL ANIMADO 3D EN TRANSPARENCIA ============ -->
+    <div class="fondo-global-3d" id="fondoGlobal3d" aria-hidden="true">
+        <div class="hero-video-wrap" id="videoStage3d">
+            <video class="hero-video activo" id="heroVideo" autoplay muted loop playsinline src="assets/tecno.mp4"></video>
+            <div class="hero-video-velo"></div>
+        </div>
+        <canvas id="canvas3d"></canvas>
+        <div class="aurora">
+            <span class="aurora__mancha aurora__mancha--1"></span>
+            <span class="aurora__mancha aurora__mancha--2"></span>
+            <span class="aurora__mancha aurora__mancha--3"></span>
+        </div>
+    </div>
+
+    <!-- ============ ENCABEZADO + HERO ============ -->
+    <header class="encabezado" id="inicio">
+
+        <nav class="nav" id="nav" aria-label="Navegación principal">
+            <a class="nav__marca" href="#inicio">
+                <span class="logo-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="3"/>
+                        <path d="M9 12l2 2 4-4"/>
+                        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+                    </svg>
+                </span>
+                <span>Tecno<strong>Check</strong></span>
+            </a>
+
+            <button type="button" class="nav__boton" id="btnMenu" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="listaNav">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul class="nav__lista" id="listaNav">
+                <li><a href="#nosotros">Nosotros</a></li>
+                <li><a href="#escaner">Escáner</a></li>
+                <li><a href="#diagnostico">Prediagnóstico</a></li>
+                <li><a href="#comandos">Comandos</a></li>
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#seguridad">Seguridad</a></li>
+                <li><a href="#galeria">Galería</a></li>
+                <li><button type="button" class="nav-cart-btn" id="btnAbrirCarrito" aria-label="Abrir carrito de servicios">Carrito <span class="cart-badge" id="cartCount">0</span></button></li>
+                <li><button type="button" class="nav-auth-btn" id="btnAbrirLogin">Acceso</button></li>
+                <li><a href="#contacto" class="nav__cta">Agendar</a></li>
+            </ul>
+        </nav>
+
+        <div class="hero">
+            <div class="hero__texto">
+                <p class="hero__etiqueta"><span class="punto"></span> Centro técnico certificado · Video 3D activo</p>
+                <h1>
+                    Sabemos qué le pasa<br>
+                    a tu equipo
+                    <span class="escritura"><span id="palabraClave"></span><span class="cursor"></span></span>
+                </h1>
+                <p class="hero__parrafo">
+                    Describe los síntomas de tu computador y nuestro motor de prediagnóstico
+                    te entrega la causa más probable, el nivel de urgencia y un estimado del
+                    servicio. Sin llamadas, sin esperas y sin costo.
+                </p>
+
+                <div class="hero__acciones">
+                    <a href="#diagnostico" class="boton boton--primario">
+                        Iniciar prediagnóstico
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="#comandos" class="boton boton--linea">36 comandos</a>
+                    <a href="#seguridad" class="boton boton--linea">Seguridad &amp; Tips PC</a>
+                </div>
+
+                <!-- Controles del fondo Video 3D -->
+                <div class="dock-video" role="region" aria-label="Controles de video y escena 3D">
+                    <button type="button" class="dock-btn dock-btn--destacado" id="btnModo3D">Modo: Híbrido 3D</button>
+                    <button type="button" class="dock-btn" id="btnAudioVideo">Video: Mute</button>
+                    <button type="button" class="dock-btn" id="btnSfx">SFX: Off</button>
+                    <button type="button" class="dock-btn" id="btnPausaFondo">Pausar</button>
+                    <input type="file" id="inputVideoIntro" accept="video/mp4,video/webm,video/*" hidden>
+                    <button type="button" class="dock-btn" id="btnCargarVideo">Cambiar video</button>
+                    <span class="dock-estado" id="estadoFondo">Video 3D + Motor activo</span>
+                </div>
+            </div>
+
+            <div class="hero__visual">
+                <div class="hero__panel card-3d" id="panel3d" aria-hidden="true">
+                    <div class="panel__barra">
+                        <span></span><span></span><span></span>
+                        <p>tecnocheck — monitor 3D en vivo</p>
+                    </div>
+                    <div class="panel__cuerpo">
+                        <p class="panel__linea">
+                            <span class="panel__linea-izq"><span class="estado verde"></span>Unidad de estado sólido</span>
+                            <b>Saludable</b>
+                        </p>
+                        <p class="panel__linea">
+                            <span class="panel__linea-izq"><span class="estado ambar"></span>Temperatura CPU</span>
+                            <b id="cpuTempLive">78 °C</b>
+                        </p>
+                        <p class="panel__linea">
+                            <span class="panel__linea-izq"><span class="estado rojo"></span>Memoria RAM</span>
+                            <b>Error ranura 2</b>
+                        </p>
+                        <p class="panel__linea">
+                            <span class="panel__linea-izq"><span class="estado verde"></span>Batería</span>
+                            <b>91 % de salud</b>
+                        </p>
+                        <div class="panel__grafico" id="graficoLive">
+                            <span style="--h:30%"></span><span style="--h:55%"></span>
+                            <span style="--h:42%"></span><span style="--h:78%"></span>
+                            <span style="--h:61%"></span><span style="--h:88%"></span>
+                            <span style="--h:47%"></span><span style="--h:70%"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flotante flotante--a" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span>Diagnóstico en 30 s</span>
+                </div>
+                <div class="flotante flotante--b" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3 6.8.8-5 4.7 1.3 6.8L12 17.3 6 20.6l1.3-6.8-5-4.7 6.8-.8z"/></svg>
+                    <span>36 comandos listos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contadores animados -->
+        <ul class="metricas" id="metricas">
+            <li data-reveal><span class="metricas__dato" data-meta="2480">0</span><span class="metricas__texto">Equipos atendidos</span></li>
+            <li data-reveal><span class="metricas__dato" data-meta="96" data-sufijo="%">0</span><span class="metricas__texto">Satisfacción</span></li>
+            <li data-reveal><span class="metricas__dato" data-meta="48" data-sufijo=" h">0</span><span class="metricas__texto">Tiempo de respuesta</span></li>
+            <li data-reveal><span class="metricas__dato" data-meta="12">0</span><span class="metricas__texto">Años de experiencia</span></li>
+        </ul>
+    </header>
+
+    <main>
+        <!-- ============ NOSOTROS: MISION, VISION Y VALORES ============ -->
+        <section class="seccion seccion--alterna" id="nosotros">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Identidad institucional</p>
+                    <h2>Misión, Visión y Pilares</h2>
+                    <p class="seccion__intro">
+                        Combinamos precisión de laboratorio electrónico con herramientas digitales
+                        abiertas para que entiendas qué necesita tu computador antes de gastar un peso.
+                    </p>
+                </div>
+
+                <div class="identidad-grid">
+                    <article class="identidad-card card-3d" data-reveal>
+                        <div class="identidad-icono" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="6"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <h3>Nuestra Misión</h3>
+                        <p>
+                            Brindar diagnóstico asistido, mantenimiento preventivo y reparación especializada
+                            de computadores con total transparencia técnica, tiempos de respuesta confiables y
+                            herramientas educativas de verificación que empoderan a cada usuario en Ocaña y toda la región.
+                        </p>
+                    </article>
+
+                    <article class="identidad-card card-3d" data-reveal>
+                        <div class="identidad-icono" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </div>
+                        <h3>Nuestra Visión</h3>
+                        <p>
+                            Consolidarnos al 2030 como el centro técnico digital líder en ingeniería de mantenimiento,
+                            microsoldadura y recuperación de datos, integrando diagnóstico inteligente en línea con
+                            estándares de laboratorio certificado y garantía real sobre cada intervención.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="valores-grid">
+                    <article class="valor-card card-3d" data-reveal>
+                        <span class="valor-num">01 · TRANSPARENCIA</span>
+                        <h4>Diagnóstico claro</h4>
+                        <p>Explicamos la causa raíz y el presupuesto estimado antes de intervenir tu equipo.</p>
+                    </article>
+                    <article class="valor-card card-3d" data-reveal>
+                        <span class="valor-num">02 · PRECISIÓN</span>
+                        <h4>Protocolo ESD</h4>
+                        <p>Banco antiestático, microscopio trinocular e instrumentos calibrados en cada caso.</p>
+                    </article>
+                    <article class="valor-card card-3d" data-reveal>
+                        <span class="valor-num">03 · AGILIDAD</span>
+                        <h4>Respuesta en 48 h</h4>
+                        <p>Priorización inteligente según nivel de urgencia y seguimiento directo por ticket.</p>
+                    </article>
+                    <article class="valor-card card-3d" data-reveal>
+                        <span class="valor-num">04 · RESPALDO</span>
+                        <h4>Garantía técnica</h4>
+                        <p>Pruebas de estrés térmico, memoria y disco verificadas antes de entregar tu equipo.</p>
+                    </article>
+                </div>
+
+                <div class="equipo-badges" data-reveal>
+                    <article class="equipo-card card-3d">
+                        <span>Integrante 1 · Front-End, CSS3 3D y Accesibilidad</span>
+                        <strong>Sarita Ropero</strong>
+                        <a href="mailto:saritaropero8@gmail.com">saritaropero8@gmail.com</a>
+                    </article>
+                    <article class="equipo-card card-3d">
+                        <span>Integrante 2 · Lógica JS, Escáner F1, Excel y Git</span>
+                        <strong>Adrián Stiven Peñaranda</strong>
+                        <a href="mailto:adrianstivenpenaranda@gmail.com">adrianstivenpenaranda@gmail.com</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ ESCANER ONLINE EN VIVO DEL EQUIPO ============ -->
+        <section class="seccion" id="escaner">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Telemetría real en tu navegador</p>
+                    <h2>Análisis online del equipo en vivo</h2>
+                    <p class="seccion__intro">
+                        Analiza en segundos el rendimiento real de tu CPU, memoria RAM, almacenamiento,
+                        latencia de red, GPU y batería directamente desde tu equipo.
+                    </p>
+                </div>
+
+                <div class="escaner-panel tarjeta-vidrio" data-reveal>
+                    <div class="escaner-top">
+                        <div class="escaner-score-wrap">
+                            <div class="escaner-ring" id="escanerRing" style="--pct:0">
+                                <div class="escaner-ring-in" id="escanerScore">--</div>
+                            </div>
+                            <div>
+                                <h3 id="escanerEstadoTitulo" style="font-size:1.18rem;margin-bottom:0.2rem">Listo para analizar tu equipo</h3>
+                                <p id="escanerEstadoSub" style="font-size:0.88rem;color:var(--text-secondary)">Pulsa el botón para ejecutar pruebas reales de CPU, RAM, disco y red.</p>
+                            </div>
+                        </div>
+
+                        <div class="escaner-acciones">
+                            <button type="button" class="boton boton--primario" id="btnIniciarEscaner">Escanear mi equipo ahora</button>
+                            <button type="button" class="boton boton--linea" id="btnDescargarReporte" hidden>Descargar reporte (.txt)</button>
+                            <button type="button" class="boton boton--linea" id="btnImprimirReporte" hidden>Imprimir / PDF</button>
+                            <a href="#" target="_blank" rel="noopener" class="boton boton--whatsapp btn-sm" id="btnWaEscaner" hidden>WhatsApp (3212175569)</a>
+                            <a href="#" class="boton boton--linea btn-sm" id="btnMailEscaner" hidden>Enviar por Correo</a>
+                            <button type="button" class="boton boton--linea btn-sm" id="btnEnviarEscaner" hidden>Agendar con reporte</button>
+                        </div>
+                    </div>
+
+                                        <!-- Tacómetros estilo Fórmula 1 -->
+                    <div class="f1-grid" aria-label="Tacómetros de telemetría estilo Fórmula 1">
+                        <article class="f1-gauge-card">
+                            <div class="f1-label">F1 · CPU / RPM</div>
+                            <svg class="f1-svg" viewBox="0 0 200 120" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="f1GradCyan" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#3b82f6"/>
+                                        <stop offset="55%" stop-color="#22d3ee"/>
+                                        <stop offset="100%" stop-color="#10b981"/>
+                                    </linearGradient>
+                                    <linearGradient id="f1GradTemp" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#10b981"/>
+                                        <stop offset="60%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#f43f5e"/>
+                                    </linearGradient>
+                                </defs>
+                                <path class="f1-track" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-redline" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-arc" id="f1ArcCpu" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <g class="f1-needle" id="f1NeedleCpu">
+                                    <polygon points="97,104 103,104 100,38" fill="#22d3ee"/>
+                                    <circle cx="100" cy="104" r="7" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+                                </g>
+                            </svg>
+                            <div class="f1-readout" id="f1ValCpu">0%</div>
+                            <div class="f1-sub" id="f1SubCpu">Procesador en espera</div>
+                        </article>
+
+                        <article class="f1-gauge-card">
+                            <div class="f1-label">F1 · TEMPERATURA</div>
+                            <svg class="f1-svg" viewBox="0 0 200 120" aria-hidden="true">
+                                <path class="f1-track" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-redline" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-arc f1-arc--temp" id="f1ArcTemp" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <g class="f1-needle" id="f1NeedleTemp">
+                                    <polygon points="97,104 103,104 100,38" fill="#f59e0b"/>
+                                    <circle cx="100" cy="104" r="7" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+                                </g>
+                            </svg>
+                            <div class="f1-readout" id="f1ValTemp">-- °C</div>
+                            <div class="f1-sub" id="f1SubTemp">Índice térmico estimado</div>
+                        </article>
+
+                        <article class="f1-gauge-card">
+                            <div class="f1-label">F1 · MEMORIA RAM</div>
+                            <svg class="f1-svg" viewBox="0 0 200 120" aria-hidden="true">
+                                <path class="f1-track" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-redline" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-arc" id="f1ArcRam" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <g class="f1-needle" id="f1NeedleRam">
+                                    <polygon points="97,104 103,104 100,38" fill="#38bdf8"/>
+                                    <circle cx="100" cy="104" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                                </g>
+                            </svg>
+                            <div class="f1-readout" id="f1ValRam">-- GB</div>
+                            <div class="f1-sub" id="f1SubRam">Capacidad disponible</div>
+                        </article>
+
+                        <article class="f1-gauge-card">
+                            <div class="f1-label">F1 · RED &amp; PING</div>
+                            <svg class="f1-svg" viewBox="0 0 200 120" aria-hidden="true">
+                                <path class="f1-track" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-redline" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <path class="f1-arc" id="f1ArcRed" d="M 30 104 A 70 70 0 0 1 170 104"/>
+                                <g class="f1-needle" id="f1NeedleRed">
+                                    <polygon points="97,104 103,104 100,38" fill="#10b981"/>
+                                    <circle cx="100" cy="104" r="7" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+                                </g>
+                            </svg>
+                            <div class="f1-readout" id="f1ValRed">-- ms</div>
+                            <div class="f1-sub" id="f1SubRed">Latencia y enlace</div>
+                        </article>
+                    </div>
+
+                    <div class="escaner-grid">
+                        <article class="metric-card">
+                            <div class="metric-card__head"><span>CPU &amp; Temperatura</span><span id="tagCpu">En espera</span></div>
+                            <div class="metric-card__val" id="valCpu">-- núcleos</div>
+                            <p class="metric-card__sub" id="subCpu">Núcleos reales, benchmark rápido e índice térmico estimado.</p>
+                            <div class="metric-bar"><span id="barCpu"></span></div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-card__head"><span>Memoria RAM</span><span id="tagRam">En espera</span></div>
+                            <div class="metric-card__val" id="valRam">-- GB</div>
+                            <p class="metric-card__sub" id="subRam">Memoria reportada y uso activo del motor.</p>
+                            <div class="metric-bar"><span id="barRam"></span></div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-card__head"><span>Disco &amp; I/O</span><span id="tagDisco">En espera</span></div>
+                            <div class="metric-card__val" id="valDisco">-- GB libres</div>
+                            <p class="metric-card__sub" id="subDisco">Cuota disponible y latencia real de escritura/lectura.</p>
+                            <div class="metric-bar"><span id="barDisco"></span></div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-card__head"><span>Red &amp; Latencia</span><span id="tagRed">En espera</span></div>
+                            <div class="metric-card__val" id="valRed">-- ms</div>
+                            <p class="metric-card__sub" id="subRed">Ping real, jitter, tipo de enlace y bajada estimada.</p>
+                            <div class="metric-bar"><span id="barRed"></span></div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-card__head"><span>GPU &amp; Pantalla</span><span id="tagGpu">En espera</span></div>
+                            <div class="metric-card__val" id="valGpu">--</div>
+                            <p class="metric-card__sub" id="subGpu">Controlador gráfico WebGL y resolución física.</p>
+                            <div class="metric-bar"><span id="barGpu"></span></div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-card__head"><span>Batería &amp; Sistema</span><span id="tagBat">En espera</span></div>
+                            <div class="metric-card__val" id="valBat">--</div>
+                            <p class="metric-card__sub" id="subBat">Nivel de carga, plataforma y estado de energía.</p>
+                            <div class="metric-bar"><span id="barBat"></span></div>
+                        </article>
+                    </div>
+
+                                        <div class="escaner-osciloscopio-wrap">
+                        <div class="escaner-osciloscopio-head">
+                            <span>OSCILOSCOPIO DE TELEMETRÍA EN VIVO · CPU / RED / I/O</span>
+                            <span id="oscEstado">EN ESPERA</span>
+                        </div>
+                        <canvas id="osciloscopioCanvas" width="900" height="74" aria-hidden="true"></canvas>
+                    </div>
+
+                    <div class="escaner-log" id="escanerLog" aria-live="polite">
+                        [tecnocheck-scanner] Esperando inicio del diagnóstico online...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ MODULO DE PREDIAGNOSTICO ============ -->
+        <section class="seccion" id="diagnostico">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Módulo inteligente</p>
+                    <h2>Prediagnóstico asistido</h2>
+                    <p class="seccion__intro">
+                        Marca todo lo que está pasando con tu equipo. El sistema compara tus
+                        síntomas con una base de casos reales y calcula la coincidencia más alta.
+                    </p>
+                </div>
+
+                <div class="diagnostico">
+                    <form class="diagnostico__sintomas tarjeta-vidrio" id="formDiagnostico" data-reveal>
+                        <fieldset>
+                            <legend>Selecciona los síntomas de tu computador</legend>
+                            <div class="sintomas__grid" id="listaSintomas"></div>
+                        </fieldset>
+
+                        <div class="diagnostico__controles">
+                            <label class="campo campo--compacto" for="tipoEquipo">
+                                Tipo de equipo
+                                <select id="tipoEquipo" name="tipoEquipo">
+                                    <option value="portatil">Portátil</option>
+                                    <option value="escritorio">Escritorio</option>
+                                    <option value="todoenuno">Todo en uno</option>
+                                </select>
+                            </label>
+                            <button type="submit" class="boton boton--primario">Analizar equipo</button>
+                            <button type="button" class="boton boton--linea" id="btnLimpiar">Limpiar</button>
+                        </div>
+                    </form>
+
+                    <article class="diagnostico__resultado tarjeta-vidrio" id="resultado" aria-live="polite" data-reveal></article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ CONSOLA DE COMANDOS POR SISTEMA OPERATIVO ============ -->
+        <section class="seccion seccion--alterna" id="comandos">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Verificación por consola</p>
+                    <h2>Diagnóstico desde la terminal</h2>
+                    <p class="seccion__intro">
+                        Elige tu sistema operativo y copia el comando que necesitas. Cada uno
+                        incluye para qué sirve y qué deberías ver si todo está bien.
+                    </p>
+                </div>
+
+                <div class="consola">
+                    <div class="consola__sistemas" id="sistemas" role="tablist" aria-label="Sistemas operativos disponibles" data-reveal>
+                        <button type="button" class="sistema sistema--activo" data-sistema="windows" role="tab" aria-selected="true">
+                            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+                                <rect x="2.5" y="4" width="27" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+                                <line x1="2.5" y1="9.5" x2="29.5" y2="9.5" stroke="currentColor" stroke-width="2.1"/>
+                                <path d="M9 14.5l3 2.8-3 2.8M15.5 20h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M11 28h10M13.5 23v5M18.5 23v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+                            </svg>
+                            Windows
+                        </button>
+                        <button type="button" class="sistema" data-sistema="macos" role="tab" aria-selected="false">
+                            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+                                <rect x="3" y="5" width="26" height="16.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+                                <path d="M1.5 25.5h29l-2.4-4H3.9z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+                                <path d="M9.5 10.5l3 3-3 3M16 16.5h6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            macOS
+                        </button>
+                        <button type="button" class="sistema" data-sistema="android" role="tab" aria-selected="false">
+                            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+                                <rect x="8" y="2" width="16" height="28" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+                                <line x1="13.5" y1="6" x2="18.5" y2="6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                                <circle cx="16" cy="25.8" r="1.5" fill="currentColor"/>
+                                <path d="M12 12.5l2.4 2.4L12 17.3M16.8 17.3h3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Android
+                        </button>
+                    </div>
+
+                    <div class="consola__filtro" data-reveal>
+                        <label class="campo campo--compacto campo--busqueda" for="buscarComando">
+                            Buscar comando
+                            <span class="campo__caja">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                                <input type="search" id="buscarComando" placeholder="disco, red, memoria, batería...">
+                            </span>
+                        </label>
+                        <p class="consola__contador" id="contadorComandos"></p>
+                    </div>
+
+                    <div class="consola-suite-bar" data-reveal>
+                        <p id="suiteDesc"><strong>Ejecución directa en tu equipo:</strong> descarga un comando individual o la suite completa para abrir y ejecutar en <b>CMD de Windows (.bat)</b> con reporte automático.</p>
+                        <button type="button" class="boton boton--primario" id="btnDescargarSuite">Descargar suite Windows (.bat)</button>
+                    </div>
+
+                                        <div class="terminal-preview" id="terminalPreview" data-reveal>
+                        <div class="terminal-preview__bar">
+                            <span id="termTitulo">C:\TecnoCheck&gt; — Terminal interactiva en línea</span>
+                            <div style="display:flex;align-items:center;gap:0.5rem">
+                                <span class="permiso-badge" id="badgePermiso">Permiso pendiente</span>
+                                <button type="button" class="dock-btn" id="btnLimpiarTerm">Limpiar</button>
+                            </div>
+                        </div>
+                        <div class="terminal-preview__body" id="termBody" aria-live="polite">
+                            <div class="term-info">Terminal CMD / macOS / Android lista. Escribe <b>help</b>, <b>scan</b>, <b>cpu</b>, <b>ram</b>, <b>temp</b>, <b>red</b>, <b>disco</b> o pulsa <b>Probar</b> en cualquier comando.</div>
+                        </div>
+                        <form class="terminal-input-row" id="formTerminal">
+                            <span id="termPrompt">C:\TecnoCheck&gt;</span>
+                            <input type="text" id="inputTerminal" placeholder="Escribe un comando (ej: scan, ram, cpu, temp, red, help) y pulsa Enter..." autocomplete="off">
+                            <button type="submit" class="btn-probar">Ejecutar</button>
+                        </form>
+                    </div>
+
+                    <div class="consola__lista" id="listaComandos"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ TIPS DE OPTIMIZACION Y SEGURIDAD INFORMATICA ============ -->
+        <section class="seccion" id="seguridad">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Rendimiento y Ciberdefensa</p>
+                    <h2>Tips de PC Optimizado y Seguridad Informática</h2>
+                    <p class="seccion__intro">
+                        Aplica nuestra lista interactiva para mantener tu computador veloz y conoce el
+                        protocolo exacto de respuesta ante ciberataques, ransomware o phishing.
+                    </p>
+                </div>
+
+                <div class="seg-tabs" role="tablist" aria-label="Guías de optimización y seguridad" data-reveal>
+                    <button type="button" class="seg-tab seg-tab--activo" id="tabTips" data-seg="tips" role="tab" aria-selected="true">⚡ Tips para PC Optimizado</button>
+                    <button type="button" class="seg-tab seg-tab--alerta" id="tabCiber" data-seg="ciber" role="tab" aria-selected="false">🛡️ Seguridad Informática y Ciberataques</button>
+                </div>
+
+                <!-- Panel 1: Tips interactivos -->
+                <div id="panelTips" data-reveal>
+                    <div class="tips-progreso-bar tarjeta-vidrio">
+                        <div style="flex:1;min-width:220px">
+                            <strong id="tipsEstadoTexto">Progreso de optimización: 0 de 8 tips aplicados (0%)</strong>
+                            <div class="barra-coincidencia" style="margin:0.45rem 0 0"><div class="barra-coincidencia__relleno" id="tipsBarra" style="width:0%"></div></div>
+                        </div>
+                        <button type="button" class="boton boton--linea btn-sm" id="btnLeerTips">🔊 Escuchar tips con TecnoBot</button>
+                    </div>
+                    <div class="tips-grid" id="tipsGrid"></div>
+                </div>
+
+                <!-- Panel 2: Seguridad Informática y Protocolo ante Ciberataques -->
+                <div id="panelCiber" hidden>
+                    <div class="alerta-banner">
+                        <div>
+                            <strong style="font-size:1.08rem;color:#fda4af;display:block;margin-bottom:0.2rem">¿Sospechas de un ciberataque, virus o ransomware?</strong>
+                            <span style="font-size:0.88rem;color:#e2e8f0">Actúa en los primeros minutos siguiendo protocolos oficiales de contención (CISA / INCIBE).</span>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:0.6rem">
+                            <button type="button" class="boton boton--peligro btn-sm" id="btnActivarProtocolo">🚨 Activar Protocolo Guiado</button>
+                            <a href="https://wa.me/573212175569?text=EMERGENCIA%20CIBERSEGURIDAD%20TecnoCheck:%20Necesito%20ayuda%20urgente%20con%20un%20posible%20ciberataque%20o%20virus%20en%20mi%20equipo." target="_blank" rel="noopener" class="boton boton--whatsapp btn-sm">Soporte de Emergencia WhatsApp</a>
+                        </div>
+                    </div>
+
+                    <div class="protocolo-lista" id="protocoloLista">
+                        <article class="protocolo-paso" data-paso="1">
+                            <span class="paso-num">1</span>
+                            <div>
+                                <h4>Aísla el equipo de la red inmediatamente</h4>
+                                <p>Desconecta el cable Ethernet y apaga el Wi-Fi para detener la propagación del malware a otros computadores o discos en red. No apagues bruscamente el equipo a menos que no puedas desconectarlo.</p>
+                            </div>
+                        </article>
+                        <article class="protocolo-paso" data-paso="2">
+                            <span class="paso-num">2</span>
+                            <div>
+                                <h4>No pagues rescates y conserva evidencia</h4>
+                                <p>Toma fotos con tu celular a los mensajes de alerta, correos sospechosos o notas de rescate. Pagar a ciberdelincuentes no garantiza recuperar tus archivos.</p>
+                            </div>
+                        </article>
+                        <article class="protocolo-paso" data-paso="3">
+                            <span class="paso-num">3</span>
+                            <div>
+                                <h4>Cambia contraseñas desde un dispositivo limpio y activa 2FA</h4>
+                                <p>Usa otro teléfono o PC seguro para cambiar las claves de tu correo principal, banca y redes, habilitando autenticación en dos factores (2FA).</p>
+                            </div>
+                        </article>
+                        <article class="protocolo-paso" data-paso="4">
+                            <span class="paso-num">4</span>
+                            <div>
+                                <h4>No conectes memorias USB ni discos de respaldo</h4>
+                                <p>Evita enchufar discos externos al equipo infectado para impedir que el ransomware cifre también tus copias de seguridad.</p>
+                            </div>
+                        </article>
+                        <article class="protocolo-paso" data-paso="5">
+                            <span class="paso-num">5</span>
+                            <div>
+                                <h4>Escaneo fuera de línea, soporte certificado y denuncia</h4>
+                                <p>Solicita desinfección profesional o reinstalación limpia con respaldo seguro, y reporta fraudes bancarios a tu entidad y autoridades competentes.</p>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="prevencion-grid">
+                        <article class="valor-card card-3d">
+                            <span class="valor-num">DEFENSA 01</span>
+                            <h4>Alto al Phishing</h4>
+                            <p>Verifica siempre el dominio del remitente y nunca descargues adjuntos inesperados.</p>
+                        </article>
+                        <article class="valor-card card-3d">
+                            <span class="valor-num">DEFENSA 02</span>
+                            <h4>Claves + 2FA</h4>
+                            <p>Usa contraseñas únicas de 12+ caracteres y verificación en dos pasos en cada cuenta.</p>
+                        </article>
+                        <article class="valor-card card-3d">
+                            <span class="valor-num">DEFENSA 03</span>
+                            <h4>Parches al día</h4>
+                            <p>Mantén Windows, macOS, Android y tu navegador actualizados contra vulnerabilidades.</p>
+                        </article>
+                        <article class="valor-card card-3d">
+                            <span class="valor-num">DEFENSA 04</span>
+                            <h4>Regla 3-2-1</h4>
+                            <p>Guarda 3 copias de tus datos en 2 medios distintos, con al menos 1 copia desconectada.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SERVICIOS CON FILTRO ============ -->
+        <section class="seccion" id="servicios">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Nuestro trabajo</p>
+                    <h2>Servicios técnicos</h2>
+                    <p class="seccion__intro">Filtra por el tipo de atención que necesitas y agenda en un clic.</p>
+                </div>
+
+                <div class="filtros" id="filtros" data-reveal>
+                    <button type="button" class="chip chip--activo" data-categoria="todos">Todos</button>
+                    <button type="button" class="chip" data-categoria="hardware">Hardware</button>
+                    <button type="button" class="chip" data-categoria="software">Software</button>
+                    <button type="button" class="chip" data-categoria="redes">Redes</button>
+                    <button type="button" class="chip" data-categoria="datos">Datos</button>
+                </div>
+
+                <div class="servicios" id="servicios-grid"></div>
+            </div>
+        </section>
+
+        <!-- ============ GALERIA CON FOTOS REALES Y MODAL ============ -->
+        <section class="seccion seccion--alterna" id="galeria">
+            <div class="contenedor">
+                <div class="seccion__titulo" data-reveal>
+                    <p class="superetiqueta">Casos resueltos en laboratorio</p>
+                    <h2>Galería del taller</h2>
+                    <p class="seccion__intro">Haz clic o presiona Enter en cualquier caso para ver el reporte técnico completo.</p>
+                </div>
+
+                <div class="galeria" id="galeria-grid"></div>
+            </div>
+        </section>
+
+        <!-- ============ FORMULARIO DE AGENDAMIENTO ============ -->
+        <section class="seccion" id="contacto">
+            <div class="contenedor">
+                <div class="contacto">
+                    <div class="contacto__info" data-reveal>
+                        <p class="superetiqueta">Agenda tu servicio</p>
+                        <h2>Déjanos tus datos y te contactamos</h2>
+                        <p>
+                            Respondemos dentro de las siguientes 48 horas hábiles. Si tu equipo
+                            no enciende, márcalo como urgencia alta y lo priorizamos.
+                        </p>
+                        <ul class="contacto__datos">
+                            <li><b>Dirección</b> Calle 11 # 23-45, Ocaña, Norte de Santander</li>
+                            <li><b>WhatsApp y Soporte Directo</b> <a href="https://wa.me/573212175569" target="_blank" rel="noopener">+57 321 217 5569</a></li>
+                            <li><b>Correos del Equipo</b> <a href="mailto:saritaropero8@gmail.com">saritaropero8@gmail.com</a> · <a href="mailto:adrianstivenpenaranda@gmail.com">adrianstivenpenaranda@gmail.com</a></li>
+                            <li><b>Horario</b> Lunes a sábado, 8:00 a 18:00</li>
+                        </ul>
+                    </div>
+
+                    <form class="formulario tarjeta-vidrio" id="formContacto" novalidate data-reveal>
+                        <label class="campo" for="nombre">
+                            Nombre completo
+                            <input type="text" id="nombre" name="nombre" placeholder="Escribe tu nombre">
+                            <span class="error" id="errorNombre"></span>
+                        </label>
+
+                        <label class="campo" for="correo">
+                            Correo electrónico
+                            <input type="email" id="correo" name="correo" placeholder="nombre@correo.com">
+                            <span class="error" id="errorCorreo"></span>
+                        </label>
+
+                        <label class="campo" for="telefono">
+                            Teléfono
+                            <input type="tel" id="telefono" name="telefono" placeholder="3001234567" maxlength="10">
+                            <span class="error" id="errorTelefono"></span>
+                        </label>
+
+                        <label class="campo" for="servicio">
+                            Servicio requerido
+                            <select id="servicio" name="servicio">
+                                <option value="">Selecciona una opción</option>
+                                <option value="mantenimiento">Mantenimiento preventivo</option>
+                                <option value="reparacion">Reparación de hardware</option>
+                                <option value="software">Formateo e instalación</option>
+                                <option value="datos">Recuperación de datos</option>
+                                <option value="redes">Configuración de red</option>
+                            </select>
+                            <span class="error" id="errorServicio"></span>
+                        </label>
+
+                        <label class="campo campo--ancho" for="urgencia">
+                            Nivel de urgencia
+                            <select id="urgencia" name="urgencia">
+                                <option value="baja">Baja, puedo esperar</option>
+                                <option value="media">Media, lo necesito esta semana</option>
+                                <option value="alta">Alta, el equipo no funciona</option>
+                            </select>
+                        </label>
+
+                        <label class="campo campo--ancho" for="mensaje">
+                            Describe la falla
+                            <textarea id="mensaje" name="mensaje" rows="4" placeholder="Cuéntanos qué está pasando con tu equipo"></textarea>
+                            <span class="error" id="errorMensaje"></span>
+                        </label>
+
+                        <label class="campo campo--ancho casilla" for="terminos">
+                            <input type="checkbox" id="terminos" name="terminos">
+                            <span>Autorizo el tratamiento de mis datos personales</span>
+                            <span class="error" id="errorTerminos" class="error w-100"></span>
+                        </label>
+
+                        <button type="submit" class="boton boton--primario boton--ancho campo--ancho">Enviar solicitud</button>
+                        <p class="exito" id="mensajeExito" role="status"></p>
+                    </form>
+                </div>
+
+                <!-- Base de Datos Automática Descargable en Excel -->
+                <div class="db-panel tarjeta-vidrio" id="baseDatos" data-reveal>
+                    <div class="db-head">
+                        <div>
+                            <p class="superetiqueta">Registro automático en tiempo real</p>
+                            <h3>Base de Datos del Taller (Exportable a Excel)</h3>
+                            <p class="seccion__intro">Cada escaneo F1, prediagnóstico y solicitud se guarda automáticamente en esta tabla.</p>
+                        </div>
+                        <div class="db-actions">
+                            <button type="button" class="boton boton--excel btn-sm" id="btnExportExcel">Descargar Excel (.xls)</button>
+                            <button type="button" class="boton boton--linea btn-sm" id="btnExportCsv">Descargar CSV</button>
+                            <button type="button" class="boton boton--linea btn-sm" id="btnLimpiarDb">Limpiar nuevos</button>
+                        </div>
+                    </div>
+                                        <div class="admin-bar" id="adminBar" hidden>
+                        <div>
+                            <strong style="color:#c7d2fe;display:block">Panel Administrador Activo (Sarita &amp; Adrián)</strong>
+                            <span style="font-size:0.82rem;color:var(--text-secondary)">Control total sobre los 10 usuarios registrados y la base de datos del taller.</span>
+                        </div>
+                        <div class="db-actions">
+                            <button type="button" class="boton boton--linea btn-sm" id="btnVerUsuariosAdmin">Ver 10 usuarios</button>
+                            <button type="button" class="boton boton--excel btn-sm" id="btnExportUsuarios">Exportar Usuarios Excel</button>
+                            <button type="button" class="boton boton--linea btn-sm" id="btnLogoutAdmin">Cerrar sesión</button>
+                        </div>
+                    </div>
+                    <div class="admin-users-wrap" id="adminUsersWrap" hidden>
+                        <table class="db-table">
+                            <thead>
+                                <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Correo</th><th>Estado</th></tr>
+                            </thead>
+                            <tbody id="adminUsersBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="db-table-wrap">
+                        <table class="db-table">
+                            <thead>
+                                <tr>
+                                    <th>Ticket / ID</th>
+                                    <th>Fecha</th>
+                                    <th>Módulo</th>
+                                    <th>Cliente / Equipo</th>
+                                    <th>Detalle Técnico</th>
+                                    <th>Prioridad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dbTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ PIE DE PAGINA ============ -->
+    <footer class="pie">
+        <div class="pie__contenido">
+            <div>
+                <a class="nav__marca" href="#inicio">
+                    <span class="logo-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="3"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <span>Tecno<strong>Check</strong></span>
+                </a>
+                <p class="pie__texto">
+                    Diagnóstico, mantenimiento y soporte técnico para equipos de cómputo.
+                    Proyecto académico desarrollado con HTML5, CSS3 y JavaScript puro.
+                </p>
+            </div>
+            <nav aria-label="Enlaces del pie">
+                <h3>Navegación</h3>
+                <ul>
+                    <li><a href="#nosotros">Misión y Visión</a></li>
+                    <li><a href="#diagnostico">Prediagnóstico</a></li>
+                    <li><a href="#comandos">Comandos</a></li>
+                    <li><a href="#servicios">Servicios</a></li>
+                    <li><a href="#galeria">Galería</a></li>
+                    <li><a href="#contacto">Agendar</a></li>
+                </ul>
+            </nav>
+            <div>
+                <h3>Proyecto</h3>
+                <ul>
+                    <li>Examen final 193207</li>
+                    <li>Mantenimiento de Computadores</li>
+                    <li>y Desarrollo de Aplicaciones Web</li>
+                    <li>Sarita Ropero &amp; Adrián Peñaranda</li>
+                    <li>WhatsApp: +57 321 217 5569</li>
+                    <li>Periodo 2026-II · 02/12/2026</li>
+                </ul>
+            </div>
+        </div>
+        <p class="pie__legal">TecnoCheck 2026. Sitio construido sin frameworks, solo HTML5, CSS3 y JavaScript puro.</p>
+    </footer>
+
+    <!-- Botón volver arriba -->
+    <button type="button" class="arriba" id="btnArriba" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+
+    <!-- Modal accesible de la galería -->
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden>
+        <div class="modal__caja">
+            <button type="button" class="modal__cerrar" id="modalCerrar" aria-label="Cerrar ventana">&times;</button>
+            <img src="" alt="" id="modalImagen" width="600" height="450">
+            <h3 id="modalTitulo"></h3>
+            <p id="modalTexto"></p>
+            <ul class="modal__detalle" id="modalDetalle"></ul>
+        </div>
+    </div>
+
+        <!-- Barrido láser 3D de TecnoBot -->
+    <div class="laser-beam-overlay" id="laserOverlay" aria-hidden="true">
+        <div class="laser-line"></div>
+    </div>
+
+    <!-- Botón flotante del Agente Robot con Láser -->
+    <button type="button" class="robot-fab" id="btnRobotFab" aria-label="Abrir agente robot TecnoBot" aria-expanded="false">
+        <span class="robot-avatar" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+                <line x1="18" y1="3" x2="18" y2="8" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="18" cy="3" r="2" fill="#22d3ee"/>
+                <rect x="7" y="9" width="22" height="17" rx="6" fill="#0b1120" stroke="#22d3ee" stroke-width="2"/>
+                <rect x="10.5" y="13.5" width="15" height="6.5" rx="3" fill="#061426" stroke="#38bdf8" stroke-width="1.2"/>
+                <circle class="robot-ojo" cx="14.5" cy="16.8" r="1.8" fill="#22d3ee"/>
+                <circle class="robot-ojo" cx="21.5" cy="16.8" r="1.8" fill="#22d3ee"/>
+                <path d="M14 22.5h8" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M18 26l-5 7M18 26l5 7" stroke="rgba(34,211,238,0.65)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <span>TecnoBot Láser</span>
+    </button>
+
+    <!-- Panel interactivo del Agente Robot -->
+    <aside class="robot-panel" id="robotPanel" aria-label="Asistente TecnoBot Láser" hidden>
+        <div class="robot-panel__head">
+            <div style="display:flex;align-items:center;gap:0.55rem">
+                <span class="punto"></span>
+                <div>
+                    <strong style="font-size:0.9rem;display:block;line-height:1.1">TecnoBot · Agente 3D</strong>
+                    <span style="font-size:0.72rem;color:var(--cyan)">Escáner láser &amp; diagnóstico rápido</span>
+                </div>
+            </div>
+            <div style="display:flex;gap:0.4rem"><button type="button" class="dock-btn dock-btn--destacado btn-xs" id="btnVozRobot">🔊 Voz: On</button><button type="button" class="dock-btn btn-xs" id="btnCerrarRobot" aria-label="Cerrar TecnoBot">&times;</button></div>
+        </div>
+        <div class="robot-panel__msgs" id="robotMsgs">
+            <div class="bot-msg bot-msg--ia">Hola, soy <b>TecnoBot</b>. Puedo activar mi escáner láser para auditar tu <b>CPU, temperatura, RAM, disco y red</b> o ejecutar comandos CMD en línea. ¿Qué hacemos ahora?</div>
+        </div>
+        <div class="robot-chips">
+            <button type="button" class="robot-chip" data-accion="tour">🎙️ Tour guiado</button>
+            <button type="button" class="robot-chip" data-accion="escanear">⚡ Escaneo láser</button>
+            <button type="button" class="robot-chip" data-accion="seguridad">🛡️ Ciberataque</button>
+            <button type="button" class="robot-chip" data-accion="terminal">💻 Abrir CMD online</button>
+            <button type="button" class="robot-chip" data-accion="calienta">🔥 Se calienta</button>
+            <button type="button" class="robot-chip" data-accion="lento">🐢 Va lento</button>
+            <button type="button" class="robot-chip" data-accion="carrito">🛒 Ver carrito</button>
+            <button type="button" class="robot-chip" data-accion="excel">📊 Base Excel</button>
+            <button type="button" class="robot-chip" data-accion="equipo">👥 Equipo y contacto</button>
+        </div>
+        <form class="robot-form" id="formRobot">
+            <input type="text" id="inputRobot" placeholder="Escribe un síntoma o comando..." autocomplete="off">
+            <button type="submit" class="btn-probar">Enviar</button>
+        </form>
+    </aside>
+
+    <!-- Modal de Permiso de Ejecución de Diagnóstico y Terminal -->
+    <div class="modal" id="modalPermiso" role="dialog" aria-modal="true" aria-labelledby="permisoTitulo" hidden>
+        <div class="modal__caja" style="max-width:480px">
+            <button type="button" class="modal__cerrar" id="btnCerrarPermiso" aria-label="Cancelar">&times;</button>
+            <p class="superetiqueta" style="margin-bottom:0.35rem">Control de seguridad TecnoCheck</p>
+            <h3 id="permisoTitulo">Autorizar diagnóstico y terminal en línea</h3>
+            <p style="margin-top:0.5rem">
+                ¿Autorizas a <b>TecnoCheck</b> y a <b>TecnoBot Láser</b> a consultar telemetría de solo lectura de tu navegador (núcleos de CPU, RAM reportada, cuota de disco, latencia de red, GPU y batería) y habilitar la consola interactiva de comandos?
+            </p>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem">
+                <button type="button" class="boton boton--primario" id="btnAceptarPermiso" style="flex:1">Autorizar y ejecutar</button>
+                <button type="button" class="boton boton--linea" id="btnRechazarPermiso">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- Modal del Carrito de Servicios -->
+    <div class="modal" id="modalCarrito" role="dialog" aria-modal="true" aria-labelledby="carritoTitulo" hidden>
+        <div class="modal__caja">
+            <button type="button" class="modal__cerrar" id="btnCerrarCarrito" aria-label="Cerrar carrito">&times;</button>
+            <p class="superetiqueta">Cotizador interactivo · Precios Colombia 2026</p>
+            <h3 id="carritoTitulo">Tu Carrito de Servicios</h3>
+            <p>Agrega 2 o más servicios para activar automáticamente un <strong>10% de descuento combo</strong>.</p>
+            <ul class="cart-list" id="cartList"></ul>
+            <div class="cart-resumen" id="cartResumen"></div>
+            <div class="envio-directo-bar" id="cartBotones">
+                <a href="#" target="_blank" rel="noopener" class="boton boton--whatsapp btn-sm" id="btnCartWa">Pedir por WhatsApp (+57 321 217 5569)</a>
+                <a href="#" class="boton boton--linea btn-sm" id="btnCartMail">Cotizar por Correo</a>
+                <button type="button" class="boton boton--excel btn-sm" id="btnCartExcel">Guardar en BD Excel</button>
+                <button type="button" class="boton boton--linea btn-sm" id="btnVaciarCart">Vaciar</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- Modal de Inicio de Sesión (1 Administrador + 10 Usuarios) -->
+    <div class="modal" id="modalLogin" role="dialog" aria-modal="true" aria-labelledby="loginTitulo" hidden>
+        <div class="modal__caja" style="max-width:540px">
+            <button type="button" class="modal__cerrar" id="btnCerrarLogin" aria-label="Cerrar acceso">&times;</button>
+            <p class="superetiqueta">Control de acceso · TecnoCheck 3D</p>
+            <h3 id="loginTitulo">Iniciar sesión (Admin o Usuario)</h3>
+            <p id="loginSub">Ingresa con tu cuenta de administrador o cualquiera de los 10 usuarios registrados.</p>
+
+            <form id="formLogin" style="display:grid;gap:0.85rem;margin-top:0.85rem" novalidate>
+                <label class="campo" for="loginUser">
+                    Usuario
+                    <input type="text" id="loginUser" placeholder="Ej: admin o usuario1" autocomplete="username">
+                </label>
+                <label class="campo" for="loginPass">
+                    Contraseña
+                    <input type="password" id="loginPass" placeholder="Ingresa tu clave" autocomplete="current-password">
+                </label>
+                <span class="error" id="errorLogin"></span>
+                <div style="display:flex;gap:0.65rem;flex-wrap:wrap">
+                    <button type="submit" class="boton boton--primario" style="flex:1">Ingresar</button>
+                    <button type="button" class="boton boton--linea" id="btnLogoutModal" hidden>Cerrar sesión actual</button>
+                </div>
+            </form>
+
+            <details class="auth-creds-box">
+                <summary>Ver credenciales de prueba (1 Administrador + 10 Usuarios)</summary>
+                <table class="auth-creds-table">
+                    <thead>
+                        <tr><th>Usuario</th><th>Clave</th><th>Rol</th><th>Acción</th></tr>
+                    </thead>
+                    <tbody id="listaCredenciales"></tbody>
+                </table>
+            </details>
+        </div>
+    </div>
+
+    <!-- Toast de notificaciones -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
